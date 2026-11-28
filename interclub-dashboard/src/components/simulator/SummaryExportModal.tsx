@@ -72,6 +72,7 @@ export const SummaryExportModal: React.FC<Props> = ({
         }
         boards.push({
           board: b,
+          playerId: p ? p.idnumber : null,
           playerName: p ? `${p.last_name} ${p.first_name}` : null,
           playerRating: p ? p.assignedrating || 0 : null,
         });
@@ -158,60 +159,62 @@ export const SummaryExportModal: React.FC<Props> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-slate-900 text-white shadow-xs">
-              <ImageIcon className="h-5 w-5" />
+        <div className="px-5 py-4 border-b border-slate-200 flex items-start sm:items-center justify-between gap-4 bg-slate-50/70">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 flex-1 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 rounded-xl bg-slate-900 text-white shadow-xs shrink-0">
+                <ImageIcon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-bold text-slate-900 text-base sm:text-lg tracking-tight">
+                  Récapitulatif Visuel — Ronde {selectedRound}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Image nette prête à copier/envoyer par SMS ou WhatsApp, ou à exporter en PDF 1 page.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-base sm:text-lg tracking-tight">
-                Récapitulatif Visuel — Ronde {selectedRound}
-              </h3>
-              <p className="text-xs text-slate-500">
-                Image nette prête à copier/envoyer par SMS ou WhatsApp, ou à exporter en PDF 1 page.
-              </p>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyImage}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
+                title="Copier l'image pour la coller directement dans WhatsApp, Messenger ou SMS"
+              >
+                {copiedImage ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedImage ? 'Image copiée !' : "Copier l'image"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Télécharger PNG</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={isGeneratingPdf}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <FileText className="h-3.5 w-3.5 text-rose-600" />
+                <span>{isGeneratingPdf ? 'Génération...' : 'PDF (1 page)'}</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleCopyImage}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
-              title="Copier l'image pour la coller directement dans WhatsApp, Messenger ou SMS"
-            >
-              {copiedImage ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedImage ? 'Image copiée !' : "Copier l'image"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadPng}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Télécharger PNG</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadPdf}
-              disabled={isGeneratingPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              <FileText className="h-3.5 w-3.5 text-rose-600" />
-              <span>{isGeneratingPdf ? 'Génération...' : 'PDF (1 page)'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
-              title="Fermer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+            title="Fermer"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
 
         {copyError && (

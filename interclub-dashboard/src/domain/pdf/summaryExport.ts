@@ -3,6 +3,7 @@ import { sanitizeText } from './matchSheetPdf';
 
 export interface SummaryBoardData {
   board: number;
+  playerId?: number | null;
   playerName: string | null;
   playerRating: number | null;
 }
@@ -222,10 +223,9 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
       const oppLabel = team.opponentTeamName ? `vs ${team.opponentTeamName}` : 'Adversaire NC';
       ctx.fillText(truncateToFit(ctx, oppLabel, cardWidth * 0.48), cardX + 14, subY + 19);
 
-      // Averages on right of subheader
-      const ourAvgStr = team.ourAverageElo ? `${team.ourAverageElo}` : 'NC';
-      const oppAvgStr = team.opponentAverageElo ? `${team.opponentAverageElo}` : 'NC';
-      const avgText = `Moy: ${ourAvgStr} vs ${oppAvgStr} Elo`;
+      // Our average Elo on right of subheader (without opponent average Elo)
+      const ourAvgStr = team.ourAverageElo ? `${team.ourAverageElo} Elo` : 'NC';
+      const avgText = `Moy: ${ourAvgStr}`;
       ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       const avgW = ctx.measureText(avgText).width;
       ctx.fillStyle = '#0f172a';
@@ -287,16 +287,25 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
           ? 'italic 600 12px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
           : '600 12.5px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillStyle = isMissing ? '#b91c1c' : '#0f172a';
+        const rightReserved = isMissing ? 58 : 112;
         const displayName = isMissing
           ? 'Échiquier manquant'
-          : truncateToFit(ctx, b.playerName!, rowW - (nameOffsetX + 58));
+          : truncateToFit(ctx, b.playerName!, rowW - (nameOffsetX + rightReserved));
         ctx.fillText(displayName, rowX + nameOffsetX, bY + 16);
 
-        // Rating
+        // Matricule & Rating
         if (!isMissing) {
+          if (b.playerId) {
+            const matStr = `${b.playerId}`;
+            ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.fillStyle = '#64748b';
+            const matW = ctx.measureText(matStr).width;
+            ctx.fillText(matStr, rowX + rowW - 54 - matW, bY + 16);
+          }
+
           const eloStr = b.playerRating ? `${b.playerRating}` : 'NC';
           ctx.font = 'bold 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-          ctx.fillStyle = '#334155';
+          ctx.fillStyle = '#0f172a';
           const eloW = ctx.measureText(eloStr).width;
           ctx.fillText(eloStr, rowX + rowW - 8 - eloW, bY + 16);
         } else {
@@ -488,16 +497,15 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
         color: colorDark,
       });
 
-      const ourAvgStr = team.ourAverageElo ? `${team.ourAverageElo}` : 'NC';
-      const oppAvgStr = team.opponentAverageElo ? `${team.opponentAverageElo}` : 'NC';
-      const avgStr = sanitizeText(`Moy: ${ourAvgStr} vs ${oppAvgStr}`);
+      const ourAvgStr = team.ourAverageElo ? `${team.ourAverageElo} Elo` : 'NC';
+      const avgStr = sanitizeText(`Moy: ${ourAvgStr}`);
       const avgW = fontBold.widthOfTextAtSize(avgStr, 8.5);
       page.drawText(avgStr, {
         x: cardX + cardWidth - 8 - avgW,
         y: subY + 6,
         size: 8.5,
         font: fontBold,
-        color: colorMuted,
+        color: colorDark,
       });
 
       // Boards
@@ -556,7 +564,7 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
         }
 
         const nameTxt = sanitizeText(isMissing ? 'Echiquier manquant' : b.playerName!);
-        const truncatedName = nameTxt.length > 25 ? nameTxt.slice(0, 22) + '...' : nameTxt;
+        const truncatedName = nameTxt.length > 20 ? nameTxt.slice(0, 17) + '...' : nameTxt;
         page.drawText(truncatedName, {
           x: nameX,
           y: bY + 1,
@@ -564,6 +572,18 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
           font: isMissing ? fontBold : fontRegular,
           color: isMissing ? colorRed : colorDark,
         });
+
+        if (!isMissing && b.playerId) {
+          const matTxt = `${b.playerId}`;
+          const mW = fontRegular.widthOfTextAtSize(matTxt, 7.5);
+          page.drawText(matTxt, {
+            x: cardX + cardWidth - 36 - mW,
+            y: bY + 1.2,
+            size: 7.5,
+            font: fontRegular,
+            color: colorMuted,
+          });
+        }
 
         const rightTxt = isMissing ? 'LIBRE' : `${b.playerRating || 'NC'}`;
         const rW = fontBold.widthOfTextAtSize(rightTxt, 8.5);
