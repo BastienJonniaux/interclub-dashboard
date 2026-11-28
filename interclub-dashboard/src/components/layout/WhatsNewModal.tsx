@@ -32,10 +32,30 @@ export interface WhatsNewFeature {
 
 const RECENT_FEATURES: WhatsNewFeature[] = [
   {
+    id: 'simulator-global-view-and-visual-export',
+    badge: {
+      label: '✨ NOUVEAU • v2.5',
+      variant: 'indigo',
+    },
+    title: 'Simulateur Multi-Équipes, Export Visuel SMS & Sync Complète',
+    subtitle: 'Pilotage global des compositions, contrôle FRBE direct et partage rapide',
+    description:
+      'La vue d’ensemble devient un véritable poste de pilotage : contrôlez le règlement sur toutes vos équipes d’un coup d’œil et partagez vos compos en un clic.',
+    highlights: [
+      'Validation FRBE en direct sur chaque équipe (erreurs surlignées par échiquier et détails des infractions)',
+      'Retrait instantané d’un joueur vers le deck depuis un échiquier, le deck ou le bandeau de sélection',
+      'Scouting adverse intégré sur chaque carte (domicile/extérieur, moyenne Élo et différentiel)',
+      'Nouveau Récapitulatif Visuel (PNG à copier-coller par SMS/WhatsApp & PDF 1 page) avec couleurs B/N, matricules et échiquiers manquants',
+      'Synchronisation serveur complète : compositions, présences et Config joueurs (ignorés/réservistes) retrouvées sur n’importe quel PC',
+    ],
+    actionLabel: 'Ouvrir le Simulateur',
+    actionTab: 'simulator',
+  },
+  {
     id: 'projections-monte-carlo',
     badge: {
-      label: '✨ NOUVEAU • v2.4',
-      variant: 'indigo',
+      label: 'PROJECTIONS • v2.4',
+      variant: 'emerald',
     },
     title: 'Projections de Fin de Saison & Probabilités Monte-Carlo',
     subtitle: 'Simulations probabilistes des classements, montées et maintiens',
@@ -152,7 +172,7 @@ export const WhatsNewModal: React.FC<Props> = ({ isOpen, onClose, onNavigate }) 
                   </span>
                   <span className="text-slate-300">•</span>
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                    Version 2.4 (Novembre 2026)
+                    Version 2.5 (Novembre 2026)
                   </span>
                 </div>
               </div>
