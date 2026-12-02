@@ -4,7 +4,7 @@ import { defaultRound, ACTIVE_SEASON } from '../season';
 import {
   fetchFirestoreClub,
   fetchFirestoreRound,
-  extractPlayersFromFirestoreRound,
+  extractPlayersFromFirestoreRounds,
 } from './firestoreFallback';
 
 const API_BASE = '/api/v1/interclubs';
@@ -188,14 +188,16 @@ export async function fetchVenues(
 export async function fetchPlayerDirectory(signal?: AbortSignal): Promise<
   Map<number, { name: string; rating: number; clubName?: string }>
 > {
-  const cacheKey = `player_directory_v4`;
+  const cacheKey = `player_directory_v5`;
   const cached = getCached<any>(cacheKey);
   if (cached && Object.keys(cached).length > 100) {
     return new Map(Object.entries(cached).map(([k, v]: [string, any]) => [Number(k), v]));
   }
 
   try {
-    const dir = await extractPlayersFromFirestoreRound(1, signal);
+    const roundCount = defaultRound(ACTIVE_SEASON);
+    const rounds = Array.from({ length: roundCount }, (_, index) => index + 1);
+    const dir = await extractPlayersFromFirestoreRounds(rounds, signal);
     if (dir.size > 0) {
       const obj = Object.fromEntries(dir.entries());
       setCached(cacheKey, obj);

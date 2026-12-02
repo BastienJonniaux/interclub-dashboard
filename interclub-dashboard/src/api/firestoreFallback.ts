@@ -207,40 +207,55 @@ export async function fetchFirestoreRound(
 }
 
 /**
- * Extracts a complete player directory (id -> { name, rating, clubName }) from round 1 matches
+ * Extracts a player directory (id -> { name, rating, clubName }) from round matches
  */
 export async function extractPlayersFromFirestoreRound(
   round: number,
   signal?: AbortSignal
 ): Promise<Map<number, { name: string; rating: number; clubName?: string }>> {
-  const url = `${FIRESTORE_BASE}/roundOverview/${round}`;
-  const response = await fetch(url, { signal: combineSignals(15000, signal) });
+  return extractPlayersFromFirestoreRounds([round], signal);
+}
+
+/**
+ * Extracts and merges player details from multiple rounds, preferring the latest non-zero rating.
+ */
+export async function extractPlayersFromFirestoreRounds(
+  rounds: number[],
+  signal?: AbortSignal
+): Promise<Map<number, { name: string; rating: number; clubName?: string }>> {
   const map = new Map<number, { name: string; rating: number; clubName?: string }>();
-  if (!response.ok) return map;
 
-  const json = await response.json();
-  const data = decodeFirestoreDocument(json);
-  if (!data || !Array.isArray(data.divisions)) return map;
+  const roundDocuments = await Promise.all(
+    rounds.map(async (round) => {
+      const url = `${FIRESTORE_BASE}/roundOverview/${round}`;
+      const response = await fetch(url, { signal: combineSignals(15000, signal) });
+      return response.ok ? decodeFirestoreDocument(await response.json()) : null;
+    })
+  );
 
-  data.divisions.forEach((div: any) => {
-    (div.matches || []).forEach((m: any) => {
-      (m.games || []).forEach((g: any) => {
-        if (g.playerHome?.id) {
-          const numId = Number(g.playerHome.id);
-          map.set(numId, {
-            name: `${g.playerHome.firstName || ''} ${g.playerHome.name || ''}`.trim() || `Joueur ${numId}`,
-            rating: g.playerHome.rating || 0,
-            clubName: g.playerHome.clubName,
-          });
-        }
-        if (g.playerAway?.id) {
-          const numId = Number(g.playerAway.id);
-          map.set(numId, {
-            name: `${g.playerAway.firstName || ''} ${g.playerAway.name || ''}`.trim() || `Joueur ${numId}`,
-            rating: g.playerAway.rating || 0,
-            clubName: g.playerAway.clubName,
-          });
-        }
+  roundDocuments.forEach((data) => {
+    if (!Array.isArray(data?.divisions)) return;
+    data.divisions.forEach((div: any) => {
+      (div.matches || []).forEach((m: any) => {
+        (m.games || []).forEach((g: any) => {
+          for (const player of [g.playerHome, g.playerAway]) {
+            if (!player?.id) continue;
+
+            const id = Number(player.id);
+            const name =
+              `${player.firstName || ''} ${player.name || ''}`.trim() || `Joueur ${id}`;
+            const rating = Number(player.rating) || 0;
+            const existing = map.get(id);
+
+            if (existing) {
+              existing.name = name;
+              existing.clubName = player.clubName || existing.clubName;
+              if (rating > 0) existing.rating = rating;
+            } else {
+              map.set(id, { name, rating, clubName: player.clubName });
+            }
+          }
+        });
       });
     });
   });
