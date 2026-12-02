@@ -877,11 +877,11 @@ export const StandingsTab: React.FC<Props> = ({
                           </span>
                           <div className="min-w-0">
                             <PlayerHoverCard playerName={p.fullName} expectedElo={p.rating}>
-                              <span className="font-bold text-slate-900 hover:underline truncate block">
+                              <span className="font-bold text-slate-900 hover:underline truncate block leading-snug">
                                 {p.fullName}
                               </span>
                             </PlayerHoverCard>
-                            <span className="text-slate-700 text-xs font-mono">
+                            <span className="text-slate-700 text-xs font-mono block mt-1.5">
                               Elo {p.rating || 'NC'} • {p.gamesPlayed} ronde{p.gamesPlayed > 1 ? 's' : ''}
                             </span>
                           </div>

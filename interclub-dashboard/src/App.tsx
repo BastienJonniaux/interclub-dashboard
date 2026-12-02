@@ -174,7 +174,7 @@ const DashboardContent: React.FC = () => {
         </div>
       )}
 
-      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 relative">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-10 py-5 sm:py-8 relative">
         {/* Unified Équipes & Classements Tab (Club Hub + Divisions + Projections) */}
         {activeTab === 'standings' && (
           <div className="animate-in fade-in duration-300">
@@ -240,7 +240,7 @@ const DashboardContent: React.FC = () => {
         )}
       </main>
 
-      <footer className="mt-auto border-t border-slate-200/80 bg-white py-6 text-center text-sm text-slate-500">
+      <footer className="mt-auto border-t border-slate-200 bg-white pt-6 pb-24 md:pb-6 text-center text-sm text-slate-700">
         <div className="font-bold text-slate-900 tracking-tight mb-1">INTERCLUBS FRBE</div>
         Tableau de bord officiel &bull; Fédération Royale Belge des Échecs
       </footer>

@@ -654,7 +654,7 @@ export const SimulatorTab: React.FC<Props> = ({
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
             Ronde :
           </span>
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 rounded-xl overflow-x-auto no-scrollbar">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100/80 rounded-xl">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((r) => {
               const isSelected = selectedRound === r;
               const hasDraft = Object.keys(draftCompositionsByRound[r] || {}).length > 0;
@@ -910,7 +910,7 @@ export const SimulatorTab: React.FC<Props> = ({
               </div>
             </div>
 
-            <div id="deck-container" className="mt-3 flex-1 overflow-y-auto space-y-2 pr-1.5 custom-scrollbar relative bg-slate-50/70 border border-slate-100 rounded-xl p-2.5" style={{ maxHeight: 'calc(100vh - 250px)', minHeight: '400px' }}>
+            <div id="deck-container" className="mt-3 flex-1 overflow-y-auto space-y-2 pr-1.5 custom-scrollbar relative bg-[#FAF8F5] border border-slate-200 rounded-xl p-2.5 max-h-[380px] lg:max-h-[calc(100vh-250px)] min-h-[280px]">
               {deckPlayers.map((p) => {
                 const status = availability[p.idnumber] || 'tentative';
                 const isSelected = selectedPlayerId === p.idnumber;
