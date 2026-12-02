@@ -639,11 +639,14 @@ export const SimulatorTab: React.FC<Props> = ({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="bg-emerald-900 text-white rounded-2xl p-5 sm:p-7 shadow-sm">
+        <p className="text-xs sm:text-sm font-semibold text-emerald-100">
+          Espace Directeur • Préparation des équipes
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">
           Simulateur de Composition & Règles FRBE
         </h2>
-        <p className="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
+        <p className="text-sm text-emerald-100 mt-1 max-w-3xl leading-relaxed">
           Sélectionnez un joueur dans le deck, puis cliquez sur un échiquier pour l'y assigner. Validation en direct des règles FRBE et force théorique.
         </p>
       </div>
@@ -862,7 +865,7 @@ export const SimulatorTab: React.FC<Props> = ({
                   <button
                     onClick={() => setIsSettingsModalOpen(true)}
                     className="inline-flex items-center gap-1.5 text-xs font-mono font-bold bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg text-slate-700 hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
-                    title="Gérer les joueurs (Saison — sauvegardé entre les rondes)"
+                    title="Gérer les joueurs (Saison : sauvegardé entre les rondes)"
                   >
                     <Settings className="h-3.5 w-3.5 text-slate-500" />
                     <span>Config</span>
@@ -1517,7 +1520,7 @@ export const SimulatorTab: React.FC<Props> = ({
                                         e.stopPropagation();
                                         handleRemovePlayerFromBoard(tNum, b.board, b.player!.idnumber);
                                       }}
-                                      className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                      className="p-1.5 rounded-md text-slate-600 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                                       title={`Retirer ${b.player.first_name} ${b.player.last_name} (remettre au deck)`}
                                     >
                                       <X className="h-3.5 w-3.5" />
@@ -1543,10 +1546,10 @@ export const SimulatorTab: React.FC<Props> = ({
                                 }
                               >
                                 <div className="flex items-center gap-2">
-                                  <span className="h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border border-slate-200 bg-white text-slate-400">
+                                  <span className="h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border border-slate-300 bg-white text-slate-600">
                                     #{b.board}
                                   </span>
-                                  <span className={canAssignDrop ? 'text-emerald-700 font-bold flex items-center gap-1.5' : 'text-slate-400 italic'}>
+                                  <span className={canAssignDrop ? 'text-emerald-800 font-bold flex items-center gap-1.5' : 'text-slate-600 italic'}>
                                     {canAssignDrop ? (
                                       <>
                                         <Plus className="h-3.5 w-3.5" />
@@ -1719,9 +1722,9 @@ export const SimulatorTab: React.FC<Props> = ({
                 </div>
 
                 {isByeRound ? (
-                  <div className="mt-6 p-8 flex flex-col items-center justify-center text-center bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl">
-                    <div className="text-3xl font-bold font-mono text-slate-400 mb-2">BYE</div>
-                    <div className="text-sm text-slate-500 font-medium max-w-md">
+                  <div className="mt-6 p-8 flex flex-col items-center justify-center text-center bg-[#FAF8F5] border-2 border-dashed border-slate-300 rounded-2xl">
+                    <div className="text-3xl font-bold font-mono text-slate-600 mb-2">BYE</div>
+                    <div className="text-sm text-slate-700 font-medium max-w-md">
                       L'équipe est exempte (BYE) pour cette ronde. Aucun joueur ne doit être aligné.
                     </div>
                   </div>
@@ -1800,8 +1803,9 @@ export const SimulatorTab: React.FC<Props> = ({
                                     </div>
                                   </div>
 
-                                  <div 
-                                    className={`text-slate-400 hover:text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                  <button
+                                    type="button"
+                                    className={`text-slate-600 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition-colors cursor-pointer ${
                                       isThisPlayerSelected ? 'opacity-0 pointer-events-none' : ''
                                     }`}
                                     onClick={(e) => {
@@ -1809,16 +1813,17 @@ export const SimulatorTab: React.FC<Props> = ({
                                       assignPlayerToBoard(teamNumber, b.board, null);
                                     }}
                                     title="Retirer ce joueur"
+                                    aria-label={`Retirer ${b.player.first_name} ${b.player.last_name}`}
                                   >
-                                    <X className="h-4 w-4" />
-                                  </div>
+                                    <X className="h-4 w-4" aria-hidden="true" />
+                                  </button>
                                 </div>
                               ) : (
                                 <div className={`flex items-center gap-2 text-xs sm:text-sm font-medium transition-colors ${
-                                  isSelectedForDrop ? 'text-emerald-700 font-bold' : 'text-slate-400 hover:text-slate-600'
+                                  isSelectedForDrop ? 'text-emerald-800 font-bold' : 'text-slate-600 hover:text-slate-800'
                                 }`}>
-                                  <Plus className="h-4 w-4 text-slate-400" />
-                                  <span>{isSelectedForDrop ? 'Cliquer pour assigner le joueur sélectionné' : `Échiquier ${b.board} libre — Cliquer pour assigner`}</span>
+                                  <Plus className="h-4 w-4 text-slate-600" aria-hidden="true" />
+                                  <span>{isSelectedForDrop ? 'Cliquer pour assigner le joueur sélectionné' : `Échiquier ${b.board} libre (cliquer pour assigner)`}</span>
                                 </div>
                               )}
                             </div>

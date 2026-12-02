@@ -67,9 +67,10 @@ export const NextRoundBanner: React.FC<Props> = ({ onClick }) => {
 
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="hidden md:flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 border border-slate-200/80 rounded-xl px-3 py-1.5 shadow-2xs transition-colors cursor-pointer text-left"
-      title={`Ronde ${roundNumber} : ${nextDate.toLocaleDateString('fr-BE')} — Cliquez pour voir tout le calendrier et conflits France`}
+      className="hidden md:flex items-center gap-2.5 bg-[#FAF8F5] hover:bg-slate-100 hover:border-slate-300 border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs transition-colors text-left"
+      title={`Ronde ${roundNumber} : ${nextDate.toLocaleDateString('fr-BE')} (cliquez pour voir le calendrier et conflits France)`}
     >
       <div className="flex items-center gap-1.5 text-slate-800">
         <Calendar className="h-3.5 w-3.5 text-emerald-600" />

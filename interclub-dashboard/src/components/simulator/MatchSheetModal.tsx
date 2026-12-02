@@ -419,7 +419,7 @@ export const MatchSheetModal: React.FC<Props> = ({
                   <option value={0}>Toutes les équipes ({teams.length} pages)</option>
                   {sheetsData.map((s) => (
                     <option key={s.teamNumber} value={s.teamNumber}>
-                      Équipe {s.teamNumber} ({s.divisionLabel}) — {s.isHome ? 'Domicile' : `vs ${s.opponentTeamName}`}
+                      Équipe {s.teamNumber} ({s.divisionLabel}) : {s.isHome ? 'Domicile' : `vs ${s.opponentTeamName}`}
                     </option>
                   ))}
                 </select>

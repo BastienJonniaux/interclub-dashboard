@@ -668,86 +668,154 @@ export const StandingsTab: React.FC<Props> = ({
                       />
                     </div>
                   ) : (
-                    <div className="overflow-x-auto bg-white">
-                      <table className="w-full text-left text-sm text-slate-900">
-                        <thead className="bg-slate-100 text-xs uppercase tracking-wide font-bold text-slate-700 border-b border-slate-200">
-                          <tr>
-                            <th className="px-4 sm:px-6 py-3.5 text-center border-r border-slate-200 w-24">Rang</th>
-                            <th className="px-4 sm:px-6 py-3.5 border-r border-slate-200">Équipe</th>
-                            <th className="px-4 py-3.5 text-center border-r border-slate-200 hidden md:table-cell">Forme</th>
-                            <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Joués">J</th>
-                            <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Gagnés">G</th>
-                            <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Nuls">N</th>
-                            <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Perdus">P</th>
-                            <th className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 border-r border-slate-200">
-                              Pts Match
-                            </th>
-                            <th className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900">Pts Échiq.</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200">
-                          {divTable.teams.map((t) => {
-                            const isOur = t.isOurClub;
-                            return (
-                              <tr
-                                key={t.pairingNumber}
-                                className={`transition-colors ${
-                                  isOur ? 'bg-emerald-50 font-semibold' : 'hover:bg-[#FAF8F5]'
-                                }`}
-                              >
-                                <td className="px-4 sm:px-6 py-3.5 text-center border-r border-slate-200 font-mono tabular-nums">
-                                  <div className="flex items-center justify-center gap-1.5">
-                                    <span
-                                      className={`inline-flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold ${
-                                        t.rank === 1
-                                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                                          : isOur
-                                          ? 'bg-emerald-800 text-white'
-                                          : 'text-slate-800'
-                                      }`}
-                                    >
-                                      {t.rank}
-                                    </span>
-                                    {renderRankDiffBadge(t.rankDiff)}
-                                  </div>
-                                </td>
-                                <td className="px-4 sm:px-6 py-3.5 border-r border-slate-200">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <TeamHoverCard team={t} divisionLabel={divTable.divisionLabel}>
-                                      <span
-                                        className={`hover:underline ${
-                                          isOur ? 'text-emerald-950 font-bold' : 'text-slate-900 font-medium'
-                                        }`}
-                                      >
+                    <>
+                      {/* Mobile Standings Cards (Zero horizontal scroll) */}
+                      <div className="md:hidden divide-y divide-slate-200 bg-white">
+                        {divTable.teams.map((t) => {
+                          const isOur = t.isOurClub;
+                          return (
+                            <div
+                              key={t.pairingNumber}
+                              className={`p-4 space-y-2.5 ${isOur ? 'bg-emerald-50/70' : 'bg-white'}`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`inline-flex items-center justify-center h-8 w-8 rounded-full text-xs font-extrabold font-mono shrink-0 ${
+                                      t.rank === 1
+                                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                                        : isOur
+                                        ? 'bg-emerald-800 text-white'
+                                        : 'bg-slate-100 text-slate-900 border border-slate-300'
+                                    }`}
+                                  >
+                                    {t.rank}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className={`text-sm font-bold ${isOur ? 'text-emerald-950' : 'text-slate-900'}`}>
                                         {t.teamName}
                                       </span>
-                                    </TeamHoverCard>
-                                    {isOur && (
-                                      <span className="bg-emerald-800 text-white px-2 py-0.5 text-[11px] font-bold uppercase rounded">
-                                        Notre club
-                                      </span>
-                                    )}
+                                      {isOur && (
+                                        <span className="bg-emerald-800 text-white px-1.5 py-0.5 text-[10px] font-bold uppercase rounded">
+                                          Notre club
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="mt-1 flex items-center gap-2">
+                                      {renderFormPills(t.matchHistory)}
+                                    </div>
                                   </div>
-                                </td>
-                                <td className="px-4 py-3.5 text-center border-r border-slate-200 hidden md:table-cell">
-                                  {renderFormPills(t.matchHistory)}
-                                </td>
-                                <td className="px-3 py-3.5 text-center border-r border-slate-200 text-slate-700 font-mono tabular-nums">{t.played}</td>
-                                <td className="px-3 py-3.5 text-center font-bold text-emerald-800 border-r border-slate-200 font-mono tabular-nums">{t.won}</td>
-                                <td className="px-3 py-3.5 text-center border-r border-slate-200 text-slate-700 font-mono tabular-nums">{t.drawn}</td>
-                                <td className="px-3 py-3.5 text-center font-bold text-red-800 border-r border-slate-200 font-mono tabular-nums">{t.lost}</td>
-                                <td className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 border-r border-slate-200 font-mono tabular-nums text-base">
-                                  {t.matchPoints}
-                                </td>
-                                <td className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 font-mono tabular-nums text-base">
-                                  {t.boardPoints}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                </div>
+
+                                <div className="flex flex-col items-end shrink-0">
+                                  {renderRankDiffBadge(t.rankDiff)}
+                                </div>
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-2 bg-[#FAF8F5] border border-slate-200 rounded-xl p-2 text-center font-mono tabular-nums text-xs">
+                                <div>
+                                  <span className="block text-[11px] font-sans font-semibold text-slate-600">Pts Match</span>
+                                  <span className="font-extrabold text-sm text-emerald-900">{t.matchPoints}</span>
+                                </div>
+                                <div>
+                                  <span className="block text-[11px] font-sans font-semibold text-slate-600">Échiq.</span>
+                                  <span className="font-bold text-sm text-slate-900">{t.boardPoints}</span>
+                                </div>
+                                <div>
+                                  <span className="block text-[11px] font-sans font-semibold text-slate-600">G / N / P</span>
+                                  <span className="font-bold text-xs text-slate-800">
+                                    {t.won}/{t.drawn}/{t.lost}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Desktop Standings Table */}
+                      <div className="hidden md:block overflow-x-auto bg-white">
+                        <table className="w-full text-left text-sm text-slate-900">
+                          <thead className="bg-slate-100 text-xs uppercase tracking-wide font-bold text-slate-700 border-b border-slate-200">
+                            <tr>
+                              <th className="px-4 sm:px-6 py-3.5 text-center border-r border-slate-200 w-24">Rang</th>
+                              <th className="px-4 sm:px-6 py-3.5 border-r border-slate-200">Équipe</th>
+                              <th className="px-4 py-3.5 text-center border-r border-slate-200 hidden md:table-cell">Forme</th>
+                              <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Joués">J</th>
+                              <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Gagnés">G</th>
+                              <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Nuls">N</th>
+                              <th className="px-3 py-3.5 text-center border-r border-slate-200" title="Perdus">P</th>
+                              <th className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 border-r border-slate-200">
+                                Pts Match
+                              </th>
+                              <th className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900">Pts Échiq.</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200">
+                            {divTable.teams.map((t) => {
+                              const isOur = t.isOurClub;
+                              return (
+                                <tr
+                                  key={t.pairingNumber}
+                                  className={`transition-colors ${
+                                    isOur ? 'bg-emerald-50 font-semibold' : 'hover:bg-[#FAF8F5]'
+                                  }`}
+                                >
+                                  <td className="px-4 sm:px-6 py-3.5 text-center border-r border-slate-200 font-mono tabular-nums">
+                                    <div className="flex items-center justify-center gap-1.5">
+                                      <span
+                                        className={`inline-flex items-center justify-center h-7 w-7 rounded-full text-xs font-bold ${
+                                          t.rank === 1
+                                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                                            : isOur
+                                            ? 'bg-emerald-800 text-white'
+                                            : 'text-slate-800'
+                                        }`}
+                                      >
+                                        {t.rank}
+                                      </span>
+                                      {renderRankDiffBadge(t.rankDiff)}
+                                    </div>
+                                  </td>
+                                  <td className="px-4 sm:px-6 py-3.5 border-r border-slate-200">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <TeamHoverCard team={t} divisionLabel={divTable.divisionLabel}>
+                                        <span
+                                          className={`hover:underline ${
+                                            isOur ? 'text-emerald-950 font-bold' : 'text-slate-900 font-medium'
+                                          }`}
+                                        >
+                                          {t.teamName}
+                                        </span>
+                                      </TeamHoverCard>
+                                      {isOur && (
+                                        <span className="bg-emerald-800 text-white px-2 py-0.5 text-[11px] font-bold uppercase rounded">
+                                          Notre club
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+                                  <td className="px-4 py-3.5 text-center border-r border-slate-200 hidden md:table-cell">
+                                    {renderFormPills(t.matchHistory)}
+                                  </td>
+                                  <td className="px-3 py-3.5 text-center border-r border-slate-200 text-slate-700 font-mono tabular-nums">{t.played}</td>
+                                  <td className="px-3 py-3.5 text-center font-bold text-emerald-800 border-r border-slate-200 font-mono tabular-nums">{t.won}</td>
+                                  <td className="px-3 py-3.5 text-center border-r border-slate-200 text-slate-700 font-mono tabular-nums">{t.drawn}</td>
+                                  <td className="px-3 py-3.5 text-center font-bold text-red-800 border-r border-slate-200 font-mono tabular-nums">{t.lost}</td>
+                                  <td className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 border-r border-slate-200 font-mono tabular-nums text-base">
+                                    {t.matchPoints}
+                                  </td>
+                                  <td className="px-4 sm:px-5 py-3.5 text-center font-bold text-slate-900 font-mono tabular-nums text-base">
+                                    {t.boardPoints}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
                   )}
                 </div>
               )}
