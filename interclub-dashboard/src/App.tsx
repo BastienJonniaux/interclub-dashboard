@@ -68,8 +68,10 @@ const DashboardContent: React.FC = () => {
   };
 
   React.useEffect(() => {
-    // Wake up Neon & backend in background on load
-    checkServerHealth().catch(() => {});
+    // Wake up Neon & backend in background on load (only if a backend URL is configured)
+    if (import.meta.env?.VITE_API_URL && import.meta.env.VITE_API_URL.trim() !== '') {
+      checkServerHealth().catch(() => {});
+    }
   }, []);
 
   const { clubId } = useClub();
