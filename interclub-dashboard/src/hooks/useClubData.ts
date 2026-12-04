@@ -75,9 +75,10 @@ export function useClubData(): ClubDataState {
       const directory = await fetchPlayerDirectory(signal);
       if (signal?.aborted) return;
       (clubData.players || []).forEach((p) => {
+        const existing = directory.get(p.idnumber);
         directory.set(p.idnumber, {
           name: `${p.first_name} ${p.last_name}`.trim(),
-          rating: p.assignedrating || 0,
+          rating: p.assignedrating > 0 ? p.assignedrating : existing?.rating || 0,
           clubName: clubData.name,
         });
       });

@@ -173,22 +173,25 @@ export const ExportsTab: React.FC<Props> = ({ club, divisions, playerDirectory, 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-emerald-900 text-white rounded-2xl p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Exports & Mails — {club.name}
+          <p className="text-xs sm:text-sm font-semibold text-emerald-100">
+            Communication & Impressions officielles
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">
+            Exports & Mails : {club.name}
           </h2>
-          <p className="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            Générez en un clic les e-mails de débriefing pour vos membres et imprimez les feuilles de composition officielles.
+          <p className="text-sm text-emerald-100 mt-1 max-w-3xl leading-relaxed">
+            Générez en un clic les e-mails de débriefing pour vos membres et exportez les compositions en image ou PDF.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setIsSummaryModalOpen(true)}
-          className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 text-xs font-mono font-bold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+          className="min-h-[44px] inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-emerald-950 border border-amber-300 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors shrink-0 self-start sm:self-center"
           title="Générer une image PNG ou un PDF 1 page des compositions pour envoi rapide par SMS / WhatsApp"
         >
-          <ImageIcon className="h-4 w-4 text-emerald-400" />
+          <ImageIcon className="h-4 w-4 text-emerald-900 shrink-0" aria-hidden="true" />
           <span>Récap Visuel (IMG / PDF)</span>
         </button>
       </div>

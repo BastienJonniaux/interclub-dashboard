@@ -116,14 +116,14 @@ export const SummaryExportModal: React.FC<Props> = ({
         renderedCanvas.toBlob(resolve, 'image/png')
       );
       if (!blob || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
-        setCopyError('Copie directe non supportée par ce navigateur — téléchargez le PNG.');
+        setCopyError('Copie directe non supportée par ce navigateur : téléchargez le PNG.');
         return;
       }
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       setCopiedImage(true);
       setTimeout(() => setCopiedImage(false), 2500);
     } catch {
-      setCopyError('Impossible de copier dans le presse-papier — utilisez "Télécharger PNG".');
+      setCopyError('Impossible de copier dans le presse-papier : utilisez "Télécharger PNG".');
     }
   };
 
@@ -167,7 +167,7 @@ export const SummaryExportModal: React.FC<Props> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="font-bold text-slate-900 text-base sm:text-lg tracking-tight">
-                  Récapitulatif Visuel — Ronde {selectedRound}
+                  Récapitulatif Visuel : Ronde {selectedRound}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Image nette prête à copier/envoyer par SMS ou WhatsApp, ou à exporter en PDF 1 page.
