@@ -85,41 +85,82 @@ export function applySimulationToDivision(
   const visitResultString =
     awayScore > homeScore ? '1-0' : awayScore === homeScore ? '½-½' : '0-1';
 
-  const newRounds: RoundFrbe[] = division.rounds.map((rd) => {
-    if (rd.round !== round) return rd;
+  const games: GameFrbe[] = [];
+  const boardCountForMatch = boardCount;
 
-    const newEncounters: EncounterFrbe[] = rd.encounters.map((enc) => {
-      const isMatch =
-        (enc.pairingnr_home === homePairingNr && enc.pairingnr_visit === awayPairingNr) ||
-        (enc.pairingnr_home === awayPairingNr && enc.pairingnr_visit === homePairingNr);
+  for (let b = 0; b < boardCountForMatch; b++) {
+    games.push(cloneGame(1, 2, homeResultString));
+  }
 
-      if (!isMatch || enc.played) return enc;
+  const homeTeam = division.teams.find((t) => t.pairingnumber === homePairingNr);
+  const awayTeam = division.teams.find((t) => t.pairingnumber === awayPairingNr);
 
-      const isHome = enc.pairingnr_home === homePairingNr;
+  // Find or create the round
+  let roundIdx = division.rounds.findIndex((rd) => rd.round === round);
+  let currentRound: RoundFrbe;
+  let roundCreated = false;
 
-      const games: GameFrbe[] = [];
-      const boardCountForMatch = boardCount;
+  if (roundIdx < 0) {
+    currentRound = {
+      round,
+      rdate: '',
+      encounters: [],
+    };
+    roundCreated = true;
+  } else {
+    currentRound = { ...division.rounds[roundIdx] };
+  }
 
-      for (let b = 0; b < boardCountForMatch; b++) {
-        const homeResult = isHome ? homeResultString : visitResultString;
-        const visitResult = isHome ? visitResultString : homeResultString;
+  // Find or create the encounter
+  let encIdx = currentRound.encounters.findIndex(
+    (e) =>
+      (e.pairingnr_home === homePairingNr && e.pairingnr_visit === awayPairingNr) ||
+      (e.pairingnr_home === awayPairingNr && e.pairingnr_visit === homePairingNr)
+  );
+  let encCreated = false;
 
-        games.push(cloneGame(isHome ? 1 : 2, isHome ? 2 : 1, isHome ? homeResult : visitResult));
-      }
-
-      return {
-        ...enc,
-        played: true,
-        matchpoint_home: isHome ? homeMatchPoint : visitMatchPoint,
-        matchpoint_visit: isHome ? visitMatchPoint : homeMatchPoint,
-        boardpoint2_home: isHome ? homeScore * 2 : awayScore * 2,
-        boardpoint2_visit: isHome ? awayScore * 2 : homeScore * 2,
-        games,
-      };
+  if (encIdx < 0) {
+    encIdx = currentRound.encounters.length;
+    currentRound.encounters.push({
+      icclub_home: homeTeam?.idclub ?? 0,
+      icclub_visit: awayTeam?.idclub ?? 0,
+      pairingnr_home: homePairingNr,
+      pairingnr_visit: awayPairingNr,
+      matchpoint_home: 0,
+      matchpoint_visit: 0,
+      boardpoint2_home: 0,
+      boardpoint2_visit: 0,
+      games: [],
+      played: false,
+      signhome_idnumber: 0,
+      signhome_ts: null,
+      signvisit_idnumber: 0,
+      signvisit_ts: null,
     });
+    encCreated = true;
+  }
 
-    return { ...rd, encounters: newEncounters };
+  const enc = currentRound.encounters[encIdx];
+  const isHomeEnc = enc.pairingnr_home === homePairingNr;
+
+  const newEncounters = currentRound.encounters.map((e, i) => {
+    if (i !== encIdx) return e;
+    return {
+      ...e,
+      played: true,
+      matchpoint_home: isHomeEnc ? homeMatchPoint : visitMatchPoint,
+      matchpoint_visit: isHomeEnc ? visitMatchPoint : homeMatchPoint,
+      boardpoint2_home: isHomeEnc ? homeScore * 2 : awayScore * 2,
+      boardpoint2_visit: isHomeEnc ? awayScore * 2 : homeScore * 2,
+      games,
+    };
   });
+
+  const newRound = { ...currentRound, encounters: newEncounters };
+
+  const newRounds = roundCreated
+    ? [...division.rounds, newRound]
+    : division.rounds.map((rd) => (rd.round === round ? newRound : rd));
 
   return { ...division, rounds: newRounds };
 }
