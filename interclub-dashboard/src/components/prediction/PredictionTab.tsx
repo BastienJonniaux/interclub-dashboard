@@ -21,7 +21,9 @@ import { getBoardCountForDivision } from '../../domain/scouting';
 interface Props {
   club: any;
   _standings: any[];
+  projections: any[];
   allDivisions: any[];
+  playerDirectory: any;
   clubId: number;
 }
 

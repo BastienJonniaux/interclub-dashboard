@@ -23,7 +23,7 @@ const localStorageMock = (() => {
 })();
 Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock, writable: true });
 
-function makeGame(homeId: number | null, visitId: number | null, result: string): GameFrbe {
+function makeGame(homeId: number | null, visitId: number, result: string): GameFrbe {
   return { idnumber_home: homeId, idnumber_visit: visitId, result, overruled: 'NOR' };
 }
 
@@ -48,9 +48,9 @@ function makeEncounter(
     boardpoint2_visit: visitBp,
     games,
     played,
-    signhome_idnumber: null,
+    signhome_idnumber: 0,
     signhome_ts: null,
-    signvisit_idnumber: null,
+    signvisit_idnumber: 0,
     signvisit_ts: null,
   };
 }
