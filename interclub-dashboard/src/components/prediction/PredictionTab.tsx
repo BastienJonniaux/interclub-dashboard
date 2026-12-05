@@ -15,7 +15,7 @@ import {
   saveSimulationsToStorage,
   loadSimulationsFromStorage,
   clearSimulationsFromStorage,
-} from '../../domain/predictionResult';
+} from '../../domain/prediction';
 import { extractRemainingMatches } from '../../domain/projections';
 import { getBoardCountForDivision } from '../../domain/scouting';
 
