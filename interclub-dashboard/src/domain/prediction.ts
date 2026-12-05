@@ -143,6 +143,9 @@ export function applySimulationToDivision(
   const enc = currentRound.encounters[encIdx];
   const isHomeEnc = enc.pairingnr_home === homePairingNr;
 
+  // Ne pas modifier un match déjà joué
+  if (!encCreated && enc.played) return division;
+
   const newEncounters = currentRound.encounters.map((e, i) => {
     if (i !== encIdx) return e;
     return {
