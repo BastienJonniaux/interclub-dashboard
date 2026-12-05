@@ -57,9 +57,17 @@ export function useClubData(): ClubDataState {
     setError(null);
 
     try {
-      // 1. Fetch club details
-      const clubData = await fetchClub(clubId, bypassCache, signal);
+      // 1. Fetch club details (avec re-tentative si teams vide = cache stale)
+      let clubData = await fetchClub(clubId, bypassCache, signal);
       if (signal?.aborted) return;
+
+      if (!clubData.teams || clubData.teams.length === 0) {
+        const refreshed = await fetchClub(clubId, true, signal);
+        if (signal?.aborted) return;
+        if (refreshed.teams && refreshed.teams.length > 0) {
+          clubData = refreshed;
+        }
+      }
       setClub(clubData);
       setClubName(clubData.name);
 
