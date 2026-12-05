@@ -120,7 +120,9 @@ export function PredictionTab({
         score: { homeScore: home, awayScore: away },
       };
 
-      const toSave = existingIdx >= 0 ? updated : [...simulations, entry];
+      const toSave = existingIdx >= 0 ? simulations.map((s) =>
+        (s.round === round && s.homePairingNr === homePairingNr && s.awayPairingNr === awayPairingNr) ? entry : s
+      ) : [...simulations, entry];
       setSimulations(toSave);
       saveSimulationsToStorage(clubId, toSave);
       setEditingRound(null);
@@ -174,17 +176,52 @@ export function PredictionTab({
 
   if (!club) return null;
 
-  if (!teamDivisions) {
+  // Aucun équipement sélectionné : afficher le sélecteur d'équipe
+  if (selectedTeamIdx === null) {
+    if (ourTeams.length === 0) {
+      return (
+        <div className="p-6 text-center text-slate-600">
+          <ShieldAlert className="mx-auto h-10 w-10 text-amber-500 mb-3" aria-hidden="true" />
+          <h3 className="text-lg font-bold text-slate-900 mb-2">Aucune équipe trouvée</h3>
+          <p className="text-sm">Ce club ne dispose d'aucune équipe enregistrée pour la saison en cours.</p>
+        </div>
+      );
+    }
+
     return (
-      <div className="p-6 text-center text-slate-600">
+      <div className="p-6 text-center text-slate-600 space-y-4">
         <ShieldAlert className="mx-auto h-10 w-10 text-amber-500 mb-3" aria-hidden="true" />
         <h3 className="text-lg font-bold text-slate-900 mb-2">Sélectionnez une équipe</h3>
-        <p className="text-sm">Choisissez une équipe dans la liste ci-dessous pour commencer la prédiction.</p>
+        <p className="text-sm">Choisissez une équipe ci-dessous pour commencer la prédiction.</p>
+        <div className="flex flex-col items-center gap-2 sm:gap-3 max-w-md mx-auto">
+          {ourTeams.map((t: any, idx: number) => {
+            const div = allDivisions.find(
+              (d) => d.division === t.division && (d.index || 'A') === (t.index || 'A')
+            );
+            return (
+              <button
+                key={t.pairingnumber}
+                onClick={() => setSelectedTeamIdx(idx)}
+                className={`w-full sm:w-auto text-left px-4 py-3 rounded-xl text-sm transition-all border ${
+                  'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                }`}
+              >
+                <div className="flex justify-between items-center">
+                  <span className="font-medium">{t.name}</span>
+                  <span className="text-xs font-mono text-slate-500">Matr. #{t.pairingnumber}</span>
+                </div>
+                <div className="text-xs text-slate-500 mt-0.5">
+                  Division {t.division}{div?.index || 'A'} • {getBoardCountForDivision(t.division)} échiquiers
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
 
-  const { team, division } = teamDivisions;
+  const { team, division } = teamDivisions!;
   const boardCount = getBoardCountForDivision(team.division);
 
   return (
