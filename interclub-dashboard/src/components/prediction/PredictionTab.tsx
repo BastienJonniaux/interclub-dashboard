@@ -186,29 +186,69 @@ export function PredictionTab({
     }
 
     return (
-      <div className="p-6 text-center text-slate-600 space-y-4">
-        <ShieldAlert className="mx-auto h-10 w-10 text-amber-500 mb-3" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-slate-900 mb-2">Sélectionnez une équipe</h3>
-        <p className="text-sm">Choisissez une équipe ci-dessous pour commencer la prédiction.</p>
-        <div className="flex flex-col items-center gap-2 sm:gap-3 max-w-md mx-auto">
+      <div className="p-6 space-y-5 max-w-3xl mx-auto">
+        <div className="flex items-center gap-3">
+          <ShieldAlert className="h-5 w-5 text-amber-500 shrink-0" aria-hidden="true" />
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 mb-0.5">Sélectionnez une équipe</h3>
+            <p className="text-sm text-slate-500">Choisissez une équipe pour commencer la prédiction.</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {ourTeams.map((t: any, idx: number) => {
             const div = allDivisions.find(
               (d) => d.division === t.division && (d.index || 'A') === (t.index || 'A')
             );
+            const divisionLabel = `Division ${t.division}${div?.index || 'A'}`;
+            const boardCount = getBoardCountForDivision(t.division);
+            const isHome = t.division <= 2;
+
             return (
               <button
                 key={idx}
                 onClick={() => setSelectedTeamIdx(idx)}
-                className={`w-full sm:w-auto text-left px-4 py-3 rounded-xl text-sm transition-all border ${
-                  'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+                className={`flex flex-col gap-2 p-3 rounded-xl border transition-all duration-200 hover:shadow-md ${
+                  'bg-white border-slate-200 text-slate-700 hover:border-emerald-200 hover:shadow-emerald-200/50'
                 }`}
               >
-                <div className="flex justify-between items-center">
-                  <span className="font-medium">{t.name}</span>
-                  <span className="text-xs font-mono text-slate-500">Matr. #{t.pairingnumber}</span>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
+                      {divisionLabel}
+                    </span>
+                    <h4 className="font-semibold text-slate-900 mt-0.5">{t.name}</h4>
+                  </div>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
+                    isHome
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                      : 'bg-slate-100 text-slate-600 border border-slate-200'
+                  }`}>
+                    Matr. #{t.pairingnumber}
+                  </span>
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">
-                  Division {t.division}{div?.index || 'A'} • {getBoardCountForDivision(t.division)} échiquiers
+
+                <div className="flex items-center justify-between pt-1 border-t border-slate-50">
+                  <span className="text-xs text-slate-500">
+                    {boardCount} échiquiers{' '}
+                    <span className="font-mono text-slate-400">•</span>{' '}
+                    Saison 2026-2027
+                  </span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    className="text-slate-300 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
                 </div>
               </button>
             );
@@ -258,29 +298,57 @@ export function PredictionTab({
               <Trophy className="h-4 w-4 text-emerald-600" aria-hidden="true" />
               Équipe sélectionnée
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {ourTeams.map((t: any, idx: number) => {
                 const div = allDivisions.find(
                   (d) => d.division === t.division && (d.index || 'A') === (t.index || 'A')
                 );
                 const isSelected = selectedTeamIdx === idx;
+                const divisionLabel = `D${t.division}${div?.index || 'A'}`;
+                const boardCount = getBoardCountForDivision(t.division);
+
                 return (
                   <button
                     key={idx}
                     onClick={() => setSelectedTeamIdx(idx)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all border ${
                       isSelected
                         ? 'bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold shadow-sm'
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex justify-between items-center">
-                      <span>{t.name}</span>
-                      <span className="text-xs font-mono text-slate-500">Matr. #{t.pairingnumber}</span>
+                    <span className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold ${
+                      isSelected
+                        ? 'bg-emerald-200 text-emerald-800'
+                        : 'bg-slate-100 text-slate-500 border border-slate-200'
+                    }`}>
+                      #{t.pairingnumber}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-medium">{t.name}</span>
+                      <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                        <span>{divisionLabel}</span>
+                        <span className="px-0.5">•</span>
+                        <span>{boardCount} échiquiers</span>
+                      </span>
                     </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      Division {t.division}{div?.index || 'A'} • {getBoardCountForDivision(t.division)} échiquiers
-                    </div>
+                    {isSelected && (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        className="text-emerald-600 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    )}
                   </button>
                 );
               })}
