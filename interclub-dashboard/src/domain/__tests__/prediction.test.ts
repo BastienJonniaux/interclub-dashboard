@@ -9,7 +9,7 @@ import {
   clearSimulationsFromStorage,
   SimulationEntry,
 } from '../prediction';
-import { DivisionFrbe, TeamFrbe, RoundFrbe, EncounterFrbe, GameFrbe } from '../modelsFRBE';
+import { DivisionFrbe, TeamFrbe, RoundFrbe, EncounterFrbe, GameFrbe } from '../../modelsFRBE';
 
 // Mock localStorage for Node test environment
 const localStorageMock = (() => {

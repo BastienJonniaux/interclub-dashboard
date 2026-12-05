@@ -247,7 +247,7 @@ const DashboardContent: React.FC = () => {
           <div className="animate-in fade-in duration-300">
             <PredictionTab
               club={club}
-              standings={standings}
+              _standings={standings}
               projections={projections}
               allDivisions={allDivisions}
               playerDirectory={playerDirectory}

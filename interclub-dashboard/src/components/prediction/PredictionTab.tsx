@@ -11,12 +11,11 @@ import {
   getDefaultScore,
   SimulatedMatchResult,
   SimulationEntry,
-  SimulationMode,
   saveSimulationsToStorage,
   loadSimulationsFromStorage,
   clearSimulationsFromStorage,
 } from '../../domain/prediction';
-import { extractRemainingMatches } from '../../domain/projections';
+import { extractRemainingMatches, SimulationMode } from '../../domain/projections';
 import { getBoardCountForDivision } from '../../domain/scouting';
 
 interface Props {
@@ -510,7 +509,7 @@ export function PredictionTab({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {predictionResult.teams.map((t) => {
+                      {predictionResult.teams.map((t: any) => {
                         const isOurClub = t.isOurClub;
                         const promoColor =
                           t.promotionProbability >= 75 ? 'text-emerald-700 bg-emerald-50' :
@@ -525,7 +524,7 @@ export function PredictionTab({
                           t.safeProbability >= 40 ? 'text-amber-700 bg-amber-50' :
                           'text-slate-500 bg-slate-50';
 
-                        const rankBars = t.integerRankProbabilities.map((p, rIdx) => ({
+                        const rankBars = t.integerRankProbabilities.map((p: number, rIdx: number) => ({
                           rank: rIdx + 1,
                           pct: p,
                         }));
@@ -545,7 +544,7 @@ export function PredictionTab({
                             <td className="px-4 py-3 text-sm text-right text-slate-600">{t.remaining}</td>
                             <td className="px-4 py-3">
                               <div className="flex gap-1">
-                                {rankBars.map((rb) => (
+                                {rankBars.map((rb: { rank: number; pct: number }) => (
                                   <div
                                     key={rb.rank}
                                     className="flex flex-col items-center gap-0.5"
@@ -576,15 +575,15 @@ export function PredictionTab({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="bg-white p-4 rounded-lg border border-slate-200">
                       <p className="text-xs text-slate-500 uppercase font-semibold mb-1">Rang attendu</p>
-                      <p className="text-2xl font-bold text-slate-900">{predictionResult.teams.find((t) => t.isOurClub)?.expectedRank || '–'}</p>
+                      <p className="text-2xl font-bold text-slate-900">{predictionResult.teams.find((t: any) => t.isOurClub)?.expectedRank || '–'}</p>
                     </div>
                     <div className="bg-white p-4 rounded-lg border border-slate-200">
                       <p className="text-xs text-slate-500 uppercase font-semibold mb-1">Prob. montée</p>
-                      <p className="text-2xl font-bold text-emerald-700">{predictionResult.teams.find((t) => t.isOurClub)?.promotionProbability || 0}%</p>
+                      <p className="text-2xl font-bold text-emerald-700">{predictionResult.teams.find((t: any) => t.isOurClub)?.promotionProbability || 0}%</p>
                     </div>
                     <div className="bg-white p-4 rounded-lg border border-slate-200">
                       <p className="text-xs text-slate-500 uppercase font-semibold mb-1">Prob. descente</p>
-                      <p className="text-2xl font-bold text-rose-700">{predictionResult.teams.find((t) => t.isOurClub)?.relegationProbability || 0}%</p>
+                      <p className="text-2xl font-bold text-rose-700">{predictionResult.teams.find((t: any) => t.isOurClub)?.relegationProbability || 0}%</p>
                     </div>
                   </div>
                   {predictionResult.rules && (

@@ -58,7 +58,7 @@ export function getDefaultScore(
   }
 }
 
-function cloneGame(homeId: number | null, visitId: number | null, result: string): GameFrbe {
+function cloneGame(homeId: number | null, visitId: number, result: string): GameFrbe {
   return {
     idnumber_home: homeId,
     idnumber_visit: visitId,
