@@ -41,7 +41,7 @@ export function PredictionTab({
   const [editingRound, setEditingRound] = useState<number | null>(null);
   const [editingHomeNr, setEditingHomeNr] = useState<number | null>(null);
 
-  const ourTeams = (club?.teams || []).filter((t: any) => t.idclub === clubId);
+  const ourTeams = useMemo(() => (club?.teams || []).filter((t: any) => t.idclub === clubId), [club?.teams, clubId]);
 
   const teamDivisions = useMemo(() => {
     if (selectedTeamIdx === null || !ourTeams[selectedTeamIdx]) return null;
