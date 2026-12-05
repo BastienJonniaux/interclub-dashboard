@@ -154,19 +154,15 @@ export function PredictionTab({
       return;
     }
     setIsCalculating(true);
-    runPrediction(
+    const result = runPrediction(
       teamDivisions.division,
       clubId,
       simulations,
       simulationMode,
       2000
-    ).then((result) => {
-      setPredictionResult(result);
-      setIsCalculating(false);
-    }).catch(() => {
-      setPredictionResult(null);
-      setIsCalculating(false);
-    });
+    );
+    setPredictionResult(result);
+    setIsCalculating(false);
   }, [teamDivisions, clubId, simulations, simulationMode]);
 
   React.useEffect(() => {
@@ -200,7 +196,7 @@ export function PredictionTab({
             );
             return (
               <button
-                key={t.pairingnumber}
+                key={idx}
                 onClick={() => setSelectedTeamIdx(idx)}
                 className={`w-full sm:w-auto text-left px-4 py-3 rounded-xl text-sm transition-all border ${
                   'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
@@ -269,7 +265,7 @@ export function PredictionTab({
                 const isSelected = selectedTeamIdx === idx;
                 return (
                   <button
-                    key={t.pairingnumber}
+                    key={idx}
                     onClick={() => setSelectedTeamIdx(idx)}
                     className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all ${
                       isSelected
@@ -535,7 +531,7 @@ export function PredictionTab({
                         }));
 
                         return (
-                          <tr key={t.pairingNumber} className={`${isOurClub ? 'bg-emerald-50/50 border-l-2 border-l-emerald-600' : ''} hover:bg-slate-50/50 transition-colors`}>
+                          <tr key={`${t.rank}-${t.pairingNumber}`} className={`${isOurClub ? 'bg-emerald-50/50 border-l-2 border-l-emerald-600' : ''} hover:bg-slate-50/50 transition-colors`}>
                             <td className="px-4 py-3 text-sm font-semibold text-slate-900">
                               {t.rank}{isOurClub && <span className="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">NOUS</span>}
                             </td>
