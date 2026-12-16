@@ -9,6 +9,7 @@ import { ScoutingTab } from './components/scouting/ScoutingTab';
 import { SimulatorTab } from './components/simulator/SimulatorTab';
 import { ExportsTab } from './components/exports/ExportsTab';
 import { PredictionTab } from './components/prediction/PredictionTab';
+import { AttendanceTab } from './components/players/AttendanceTab';
 import { DirectorAuthModal } from './components/common/DirectorAuthModal';
 import { ClubSelectorModal } from './components/layout/ClubSelectorModal';
 import { CalendarScheduleModal } from './components/layout/CalendarScheduleModal';
@@ -239,6 +240,13 @@ const DashboardContent: React.FC = () => {
               playerDirectory={playerDirectory}
               scouting={scouting}
             />
+          </div>
+        )}
+
+        {/* Attendance Tab */}
+        {activeTab === 'attendances' && (
+          <div className="animate-in fade-in duration-300">
+            <AttendanceTab clubName={club.name} />
           </div>
         )}
 
