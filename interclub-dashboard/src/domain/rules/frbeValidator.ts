@@ -34,8 +34,21 @@ export const RESERVE_ELO_LIMITS: Record<number, number> = {
 export function validateTeamComposition(
   teamNumber: number,
   divisionNumber: number,
-  boards: AssignedBoard[]
+  boards: AssignedBoard[],
+  isBye = false
 ): TeamCompositionValidation {
+  // A bye/exempt team plays no match: nothing to assign, no completeness rule applies.
+  if (isBye) {
+    return {
+      isValid: true,
+      hasWarnings: false,
+      violations: [],
+      averageElo: 0,
+      totalBoards: 0,
+      assignedCount: 0,
+    };
+  }
+
   const violations: RuleViolation[] = [];
   const requiredBoards = getBoardCountForDivision(divisionNumber);
 

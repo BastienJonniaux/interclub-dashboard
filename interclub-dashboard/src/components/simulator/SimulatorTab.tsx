@@ -353,7 +353,8 @@ export const SimulatorTab: React.FC<Props> = ({
   const validation = validateTeamComposition(
     teamNumber,
     activeTeam?.division || 3,
-    assignedBoards
+    assignedBoards,
+    isByeRound
   );
 
   const crossTeamViolations = validateCrossTeamAverages(teams, draftCompositions, players);
@@ -425,10 +426,17 @@ export const SimulatorTab: React.FC<Props> = ({
     return map;
   }, [globalAssignmentDetails]);
 
+  // Bye status per team (from scouting: opponentTeamName === 'BYE')
+  const byeTeams = new Set<string>();
+  scouting.forEach((s) => {
+    if (s.opponentTeamName.toUpperCase().includes('BYE')) byeTeams.add(s.ourTeamName);
+  });
+
   const allTeamsValidation = useMemo(() => {
     const map = new Map<number, import('../../domain/rules/frbeValidator').TeamCompositionValidation>();
     teams.forEach((t, idx) => {
       const tNum = idx + 1;
+      const isBye = byeTeams.has(t.name);
       const bCount = getBoardCountForDivision(t.division);
       const tDraft = draftCompositions[tNum] || {};
       
@@ -439,7 +447,7 @@ export const SimulatorTab: React.FC<Props> = ({
         boards.push({ board: b, player: p });
       }
 
-      const val = validateTeamComposition(tNum, t.division, boards);
+      const val = validateTeamComposition(tNum, t.division, boards, isBye);
       const teamRelevantCross = crossTeamViolations.filter(v => v.message.includes(t.name));
       if (teamRelevantCross.length > 0) {
         val.violations.push(...teamRelevantCross);
@@ -628,11 +636,14 @@ export const SimulatorTab: React.FC<Props> = ({
   };
 
   const handleAutoFillTeamIndex = (targetTeamNumber: number, targetDivision: number, bCount: number) => {
+    const targetTeam = teams[targetTeamNumber - 1];
+    if (byeTeams.has(targetTeam?.name || '')) return;
     const eligibleIds = getEligiblePlayersForTeam(targetTeamNumber, targetDivision);
     autoFillTeam(targetTeamNumber, bCount, eligibleIds);
   };
 
   const handleAutoFill = () => {
+    if (isByeRound) return;
     const eligibleIds = getEligiblePlayersForTeam(teamNumber, activeTeam?.division || 3);
     autoFillTeam(teamNumber, boardCount, eligibleIds);
   };
@@ -1183,11 +1194,13 @@ export const SimulatorTab: React.FC<Props> = ({
                         if (playerSettings[p.idnumber]?.isIgnored) return false;
                         return true;
                       });
-                      const teamsSpec = teams.map((t, i) => ({
-                        teamNumber: i + 1,
-                        boardCount: getBoardCountForDivision(t.division),
-                        division: t.division
-                      }));
+                      const teamsSpec = teams
+                        .filter((t) => !byeTeams.has(t.name))
+                        .map((t, i) => ({
+                          teamNumber: i + 1,
+                          boardCount: getBoardCountForDivision(t.division),
+                          division: t.division
+                        }));
                       autoFillAllTeams(teamsSpec, eligiblePlayers);
                     }}
                     className="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer"
@@ -1286,7 +1299,10 @@ export const SimulatorTab: React.FC<Props> = ({
                     boards.push({ board: b, player: p });
                   }
 
-                  const tValidation = allTeamsValidation.get(tNum) || validateTeamComposition(tNum, t.division, boards);
+                  const tScout = scouting.find((s) => s.ourTeamName === t.name);
+                  const isByeTeam = tScout?.opponentTeamName.toUpperCase().includes('BYE') || false;
+
+                  const tValidation = allTeamsValidation.get(tNum) || validateTeamComposition(tNum, t.division, boards, isByeTeam);
                   const tErrors = tValidation.violations.filter(v => v.type === 'error');
                   const tWarnings = tValidation.violations.filter(v => v.type === 'warning');
 
@@ -1294,7 +1310,6 @@ export const SimulatorTab: React.FC<Props> = ({
                   const totalRatings = boards.reduce((sum, b) => sum + (b.player?.assignedrating || 0), 0);
                   const avgElo = assignedCount > 0 ? Math.round(totalRatings / assignedCount) : null;
 
-                  const tScout = scouting.find((s) => s.ourTeamName === t.name);
                   const liveEloDiff = avgElo && tScout?.opponentAverageElo ? avgElo - tScout.opponentAverageElo : null;
 
                   return (
@@ -1361,21 +1376,25 @@ export const SimulatorTab: React.FC<Props> = ({
                           {/* Segmented completion gauge (crans) */}
                           <div className="flex items-center justify-between text-xs text-slate-500 font-mono tabular-nums">
                             <span className="text-[11px] text-slate-600">Échiquiers assignés</span>
-                            <div className="flex items-center gap-2">
-                              <div className="flex items-center gap-1">
-                                {Array.from({ length: bCount }).map((_, i) => (
-                                  <div
-                                    key={i}
-                                    className={`h-1.5 w-3.5 rounded-full transition-colors ${
-                                      i < assignedCount ? 'bg-emerald-500' : 'bg-slate-200'
-                                    }`}
-                                  />
-                                ))}
+                            {isByeTeam ? (
+                              <span className="font-semibold text-slate-700">BYE</span>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-1">
+                                  {Array.from({ length: bCount }).map((_, i) => (
+                                    <div
+                                      key={i}
+                                      className={`h-1.5 w-3.5 rounded-full transition-colors ${
+                                        i < assignedCount ? 'bg-emerald-500' : 'bg-slate-200'
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="font-semibold text-slate-700">
+                                  {assignedCount}/{bCount}
+                                </span>
                               </div>
-                              <span className="font-semibold text-slate-700">
-                                {assignedCount}/{bCount}
-                              </span>
-                            </div>
+                            )}
                           </div>
                         </div>
 
@@ -1442,153 +1461,180 @@ export const SimulatorTab: React.FC<Props> = ({
 
                         {/* Board slots (interactive list) */}
                         <div className="space-y-2">
-                          {boards.map((b) => {
-                            const bViolations = tValidation.violations.filter(v => v.board === b.board);
-                            const hasError = bViolations.some(v => v.type === 'error');
-                            const hasWarning = bViolations.some(v => v.type === 'warning');
-                            const isSelected = selectedPlayerId !== null && b.player?.idnumber === selectedPlayerId;
-                            const canAssignDrop = selectedPlayerId !== null && !b.player;
-                            const canSwap = selectedPlayerId !== null && b.player && !isSelected;
+                          {isByeTeam ? (
+                            <div className="mt-6 p-8 flex flex-col items-center justify-center text-center bg-[#FAF8F5] border-2 border-dashed border-slate-300 rounded-2xl">
+                              <div className="text-3xl font-bold font-mono text-slate-600 mb-2">BYE</div>
+                              <div className="text-sm text-slate-700 font-medium max-w-md">
+                                L'équipe est exempte (BYE) pour cette ronde. Aucun joueur ne doit être aligné.
+                              </div>
+                            </div>
+                          ) : (
+                            boards.map((b) => {
+                              const bViolations = tValidation.violations.filter(v => v.board === b.board);
+                              const hasError = bViolations.some(v => v.type === 'error');
+                              const hasWarning = bViolations.some(v => v.type === 'warning');
+                              const isSelected = selectedPlayerId !== null && b.player?.idnumber === selectedPlayerId;
+                              const canAssignDrop = selectedPlayerId !== null && !b.player;
+                              const canSwap = selectedPlayerId !== null && b.player && !isSelected;
 
-                            if (b.player) {
+                              if (b.player) {
+                                return (
+                                  <div
+                                    key={b.board}
+                                    onClick={() => handleGlobalBoardClick(tNum, b.board, b.player!.idnumber)}
+                                    className={`border rounded-xl p-2.5 text-xs flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
+                                      isSelected
+                                        ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500 shadow-sm'
+                                        : hasError
+                                        ? 'bg-rose-50/80 border-rose-300 hover:border-rose-400 shadow-2xs'
+                                        : hasWarning
+                                        ? 'bg-amber-50/70 border-amber-300 hover:border-amber-400'
+                                        : canSwap
+                                        ? 'bg-slate-50 border-slate-200 hover:bg-emerald-50/40 hover:border-emerald-300'
+                                        : 'bg-slate-50/80 border-slate-200/80 hover:bg-slate-100 hover:border-slate-300'
+                                    }`}
+                                    title={
+                                      isSelected
+                                        ? 'Cliquer pour désélectionner'
+                                        : canSwap
+                                        ? `Cliquer pour échanger avec ${selectedPlayer?.last_name}`
+                                        : `Cliquer pour sélectionner ${b.player.last_name}`
+                                    }
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                                      <span className={`h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border ${
+                                        hasError
+                                          ? 'bg-rose-600 text-white border-rose-600'
+                                          : isSelected
+                                          ? 'bg-emerald-600 text-white border-emerald-600'
+                                          : 'bg-white text-slate-700 border-slate-200 shadow-2xs'
+                                      }`}>
+                                        #{b.board}
+                                      </span>
+
+                                      <div className="min-w-0 flex-1">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                          <PlayerHoverCard playerName={`${b.player.last_name} ${b.player.first_name}`} expectedElo={b.player.assignedrating}>
+                                            <span className={`font-semibold truncate ${
+                                              hasError ? 'text-rose-900 font-bold' : isSelected ? 'text-emerald-900' : 'text-slate-900'
+                                            }`}>
+                                              {b.player.last_name} {b.player.first_name}
+                                            </span>
+                                          </PlayerHoverCard>
+
+                                          {b.player.titular && (
+                                            <span className="bg-slate-800 text-white px-1.5 py-0.2 text-[9px] font-bold tracking-wider uppercase rounded shadow-2xs shrink-0">
+                                              Tit. {b.player.titular}
+                                            </span>
+                                          )}
+                                          {hasError && (
+                                            <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.2 rounded border border-rose-300 shrink-0" title={bViolations.map(v => v.message).join(' | ')}>
+                                              <AlertOctagon className="h-2.5 w-2.5" /> Erreur FRBE
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <span className="font-mono text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 tabular-nums">
+                                        {b.player.assignedrating || 'NC'}
+                                      </span>
+
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleRemovePlayerFromBoard(tNum, b.board, b.player!.idnumber);
+                                        }}
+                                        className="p-1.5 rounded-md text-slate-600 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                                        title={`Retirer ${b.player.first_name} ${b.player.last_name} (remettre au deck)`}
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              }
+
                               return (
                                 <div
                                   key={b.board}
-                                  onClick={() => handleGlobalBoardClick(tNum, b.board, b.player!.idnumber)}
+                                  onClick={() => handleGlobalBoardClick(tNum, b.board, null)}
                                   className={`border rounded-xl p-2.5 text-xs flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
-                                    isSelected
-                                      ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500 shadow-sm'
-                                      : hasError
-                                      ? 'bg-rose-50/80 border-rose-300 hover:border-rose-400 shadow-2xs'
-                                      : hasWarning
-                                      ? 'bg-amber-50/70 border-amber-300 hover:border-amber-400'
-                                      : canSwap
-                                      ? 'bg-slate-50 border-slate-200 hover:bg-emerald-50/40 hover:border-emerald-300'
-                                      : 'bg-slate-50/80 border-slate-200/80 hover:bg-slate-100 hover:border-slate-300'
+                                    canAssignDrop
+                                      ? 'bg-emerald-50/70 border-emerald-400 border-dashed hover:bg-emerald-100/60 ring-2 ring-emerald-300'
+                                      : 'border-dashed border-slate-200 bg-slate-50/40 hover:bg-slate-100/70 hover:border-slate-300'
                                   }`}
                                   title={
-                                    isSelected
-                                      ? 'Cliquer pour désélectionner'
-                                      : canSwap
-                                      ? `Cliquer pour échanger avec ${selectedPlayer?.last_name}`
-                                      : `Cliquer pour sélectionner ${b.player.last_name}`
+                                    canAssignDrop
+                                      ? `Cliquer pour assigner ${selectedPlayer?.last_name} à l'échiquier ${b.board}`
+                                      : `Échiquier ${b.board} libre`
                                   }
                                 >
-                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                    <span className={`h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border ${
-                                      hasError
-                                        ? 'bg-rose-600 text-white border-rose-600'
-                                        : isSelected
-                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                        : 'bg-white text-slate-700 border-slate-200 shadow-2xs'
-                                    }`}>
+                                  <div className="flex items-center gap-2">
+                                    <span className="h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border border-slate-300 bg-white text-slate-600">
                                       #{b.board}
                                     </span>
-
-                                    <div className="min-w-0 flex-1">
-                                      <div className="flex items-center gap-1.5 flex-wrap">
-                                        <PlayerHoverCard playerName={`${b.player.last_name} ${b.player.first_name}`} expectedElo={b.player.assignedrating}>
-                                          <span className={`font-semibold truncate ${
-                                            hasError ? 'text-rose-900 font-bold' : isSelected ? 'text-emerald-900' : 'text-slate-900'
-                                          }`}>
-                                            {b.player.last_name} {b.player.first_name}
-                                          </span>
-                                        </PlayerHoverCard>
-
-                                        {b.player.titular && (
-                                          <span className="bg-slate-800 text-white px-1.5 py-0.2 text-[9px] font-bold tracking-wider uppercase rounded shadow-2xs shrink-0">
-                                            Tit. {b.player.titular}
-                                          </span>
-                                        )}
-                                        {hasError && (
-                                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.2 rounded border border-rose-300 shrink-0" title={bViolations.map(v => v.message).join(' | ')}>
-                                            <AlertOctagon className="h-2.5 w-2.5" /> Erreur FRBE
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    <span className="font-mono text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 tabular-nums">
-                                      {b.player.assignedrating || 'NC'}
+                                    <span className={canAssignDrop ? 'text-emerald-800 font-bold flex items-center gap-1.5' : 'text-slate-600 italic'}>
+                                      {canAssignDrop ? (
+                                        <>
+                                          <Plus className="h-3.5 w-3.5" />
+                                          <span>Placer {selectedPlayer?.last_name} ici</span>
+                                        </>
+                                      ) : (
+                                        'Échiquier libre'
+                                      )}
                                     </span>
-
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleRemovePlayerFromBoard(tNum, b.board, b.player!.idnumber);
-                                      }}
-                                      className="p-1.5 rounded-md text-slate-600 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
-                                      title={`Retirer ${b.player.first_name} ${b.player.last_name} (remettre au deck)`}
-                                    >
-                                      <X className="h-3.5 w-3.5" />
-                                    </button>
                                   </div>
+                                  <span className="text-slate-300 font-mono text-xs">-</span>
                                 </div>
                               );
-                            }
-
-                            return (
-                              <div
-                                key={b.board}
-                                onClick={() => handleGlobalBoardClick(tNum, b.board, null)}
-                                className={`border rounded-xl p-2.5 text-xs flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
-                                  canAssignDrop
-                                    ? 'bg-emerald-50/70 border-emerald-400 border-dashed hover:bg-emerald-100/60 ring-2 ring-emerald-300'
-                                    : 'border-dashed border-slate-200 bg-slate-50/40 hover:bg-slate-100/70 hover:border-slate-300'
-                                }`}
-                                title={
-                                  canAssignDrop
-                                    ? `Cliquer pour assigner ${selectedPlayer?.last_name} à l'échiquier ${b.board}`
-                                    : `Échiquier ${b.board} libre`
-                                }
-                              >
-                                <div className="flex items-center gap-2">
-                                  <span className="h-6 w-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center shrink-0 border border-slate-300 bg-white text-slate-600">
-                                    #{b.board}
-                                  </span>
-                                  <span className={canAssignDrop ? 'text-emerald-800 font-bold flex items-center gap-1.5' : 'text-slate-600 italic'}>
-                                    {canAssignDrop ? (
-                                      <>
-                                        <Plus className="h-3.5 w-3.5" />
-                                        <span>Placer {selectedPlayer?.last_name} ici</span>
-                                      </>
-                                    ) : (
-                                      'Échiquier libre'
-                                    )}
-                                  </span>
-                                </div>
-                                <span className="text-slate-300 font-mono text-xs">-</span>
-                              </div>
-                            );
-                          })}
+                            })
+                          )}
                         </div>
                       </div>
 
                       {/* Team Card Footer Quick Actions */}
-                      <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleAutoFillTeamIndex(tNum, t.division, bCount)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
-                            title="Complète les places vides de cette équipe"
-                          >
-                            <Wand2 className="h-3 w-3" />
-                            <span>Auto-remplir</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => clearDraft(tNum)}
-                            className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                            title="Vider cette équipe"
-                          >
-                            <RotateCcw className="h-3 w-3" />
-                            <span>Vider</span>
-                          </button>
-                        </div>
+                          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleAutoFillTeamIndex(tNum, t.division, bCount)}
+                                disabled={isByeTeam}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                                  isByeTeam
+                                    ? 'text-slate-400 bg-slate-50/50 border border-slate-200/50 cursor-not-allowed'
+                                    : 'text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 cursor-pointer'
+                                }`}
+                                title={
+                                  isByeTeam
+                                    ? "L'équipe est exempte (BYE) pour cette ronde."
+                                    : 'Complète les places vides de cette équipe'
+                                }
+                              >
+                                <Wand2 className="h-3 w-3" />
+                                <span>Auto-remplir</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => clearDraft(tNum)}
+                                disabled={isByeTeam}
+                                className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-lg transition-colors ${
+                                  isByeTeam
+                                    ? 'text-slate-400 bg-slate-50/50 border border-slate-200/50 cursor-not-allowed'
+                                    : 'text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-rose-200 cursor-pointer'
+                                }`}
+                                title={
+                                  isByeTeam
+                                    ? "L'équipe est exempte (BYE) pour cette ronde."
+                                    : 'Vider cette équipe'
+                                }
+                              >
+                                <RotateCcw className="h-3 w-3" />
+                                <span>Vider</span>
+                              </button>
+                            </div>
 
                         <button
                           type="button"
@@ -1687,7 +1733,7 @@ export const SimulatorTab: React.FC<Props> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 gap-3">
                   <div>
                     <h3 className="font-bold text-slate-900 text-sm tracking-tight">
-                      Échiquiers ({validation.assignedCount} / {validation.totalBoards})
+                      {isByeRound ? 'Échiquiers (BYE)' : `Échiquiers (${validation.assignedCount} / ${validation.totalBoards})`}
                     </h3>
                   </div>
                   

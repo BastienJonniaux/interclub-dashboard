@@ -58,6 +58,7 @@ export const SummaryExportModal: React.FC<Props> = ({
       const bCount = getBoardCountForDivision(t.division);
       const tDraft = draftCompositions[tNum] || {};
       const tScout = scouting.find((s) => s.ourTeamName === t.name);
+      const isBye = tScout?.opponentTeamName.toUpperCase().includes('BYE') || false;
 
       const boards = [];
       let totalRating = 0;
@@ -86,8 +87,9 @@ export const SummaryExportModal: React.FC<Props> = ({
         opponentTeamName: tScout?.opponentTeamName,
         opponentAverageElo: tScout?.opponentAverageElo,
         ourAverageElo: assignedCount > 0 ? Math.round(totalRating / assignedCount) : null,
-        boardCount: bCount,
-        boards,
+        boardCount: isBye ? 0 : bCount,
+        boards: isBye ? [] : boards,
+        isBye,
       };
     });
   }, [teams, players, draftCompositions, scouting]);
