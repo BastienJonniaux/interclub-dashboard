@@ -11,10 +11,11 @@ import {
   Lock,
   ShieldCheck,
   Bell,
+  BarChart3,
 } from 'lucide-react';
 import { NextRoundBanner } from './NextRoundBanner';
 
-export type TabType = 'standings' | 'scouting' | 'players' | 'simulator' | 'exports';
+export type TabType = 'standings' | 'scouting' | 'players' | 'simulator' | 'exports' | 'prediction' | 'attendances';
 
 interface Props {
   activeTab: TabType;
@@ -53,12 +54,14 @@ export const Navbar: React.FC<Props> = ({
   const baseNavItems = [
     { id: 'standings' as const, label: 'Équipes & Classements', mobileLabel: 'Équipes', icon: Trophy },
     { id: 'scouting' as const, label: 'Prochains Matchs', mobileLabel: 'Matchs', icon: Compass },
+    { id: 'prediction' as const, label: 'Prédiction Montée/Descente', mobileLabel: 'Prédiction', icon: Compass },
     { id: 'players' as const, label: 'Joueurs du Club', mobileLabel: 'Joueurs', icon: Users },
   ];
 
   const directorNavItems = [
     { id: 'simulator' as const, label: 'Simulateur & Règles FRBE', mobileLabel: 'Simulateur', icon: FileSpreadsheet },
     { id: 'exports' as const, label: 'Exports & Mails', mobileLabel: 'Exports', icon: Share2 },
+    { id: 'attendances' as const, label: 'Présences des Joueurs', mobileLabel: 'Présences', icon: BarChart3 },
   ];
 
   const navItems = isDirectorMode

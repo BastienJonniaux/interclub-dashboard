@@ -8,6 +8,8 @@ import { PlayerPerformanceTab } from './components/players/PlayerPerformanceTab'
 import { ScoutingTab } from './components/scouting/ScoutingTab';
 import { SimulatorTab } from './components/simulator/SimulatorTab';
 import { ExportsTab } from './components/exports/ExportsTab';
+import { PredictionTab } from './components/prediction/PredictionTab';
+import { AttendanceTab } from './components/players/AttendanceTab';
 import { DirectorAuthModal } from './components/common/DirectorAuthModal';
 import { ClubSelectorModal } from './components/layout/ClubSelectorModal';
 import { CalendarScheduleModal } from './components/layout/CalendarScheduleModal';
@@ -67,8 +69,10 @@ const DashboardContent: React.FC = () => {
   };
 
   React.useEffect(() => {
-    // Wake up Neon & backend in background on load
-    checkServerHealth().catch(() => {});
+    // Wake up Neon & backend in background on load (only if a backend URL is configured)
+    if (import.meta.env?.VITE_API_URL && import.meta.env.VITE_API_URL.trim() !== '') {
+      checkServerHealth().catch(() => {});
+    }
   }, []);
 
   const { clubId } = useClub();
@@ -235,6 +239,27 @@ const DashboardContent: React.FC = () => {
               divisions={allDivisions}
               playerDirectory={playerDirectory}
               scouting={scouting}
+            />
+          </div>
+        )}
+
+        {/* Attendance Tab */}
+        {activeTab === 'attendances' && (
+          <div className="animate-in fade-in duration-300">
+            <AttendanceTab clubName={club.name} />
+          </div>
+        )}
+
+        {/* Prediction Tab */}
+        {activeTab === 'prediction' && (
+          <div className="animate-in fade-in duration-300">
+            <PredictionTab
+              club={club}
+              _standings={standings}
+              projections={projections}
+              allDivisions={allDivisions}
+              playerDirectory={playerDirectory}
+              clubId={clubId}
             />
           </div>
         )}

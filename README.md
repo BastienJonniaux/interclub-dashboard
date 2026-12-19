@@ -50,6 +50,16 @@ L'interface adopte un design sombre moderne (Antigravity glassmorphism, fond spa
 
 ---
 
+## 🆕 Nouveautés (dernière version)
+
+* **🔮 Prédiction Montée / Descente** — Nouvel onglet permettant de simuler l'issue de la fin de saison pour une équipe : saisissez les résultats que vous souhaitez pour vos matchs restants, et une simulation Monte Carlo (mode Élo ou Neutre 50/50) calcule les probabilités de terminer premier, de se maintenir ou de descendre. Résultats persistés dans le `localStorage`.
+
+* **👥 Présences des Joueurs (Directeur)** — Nouvel onglet réservé aux directeurs affichant l'historique des présences/absences de chaque joueur de façon type Excel (joueur × ronde 1→11), avec coloration par statut, tri par nombre de présences, recherche et résumé des 5 joueurs les plus présents.
+
+* **🏆 Gestion des rondes BYE (équipes exemptes)** — Le simulateur détecte désormais les équipes sans match sur une ronde (ex: Division 6 ronde 5 et 6), empêche d'aligner des joueurs sur ces équipes, ajuste automatiquement le nombre d'échiquiers à assigner, et indique explicitement "BYE" dans le récapitulatif et les exports (PNG / PDF).
+
+---
+
 ## 🖥️ Détail des Pages & Fonctionnement
 
 ### 1. Classements Équipes
@@ -233,6 +243,16 @@ The **Interclub Director Dashboard** is a comprehensive management and scouting 
 It enables clubs to track all team standings in real time, evaluate individual player performance, scout upcoming opponents, build compliant team lineups with an automated FRBE rules engine, and generate one-click post-round newsletters and official match sheets.
 
 The application features a modern dark spatial aesthetic (Antigravity glassmorphism, ambient glows, and clean typography).
+
+---
+
+## 🆕 What's New (latest version)
+
+* **🔮 Promotion / Relegation Prediction** — New tab to simulate end-of-season outcomes for a team: enter the results you wish for your remaining matches, and a Monte Carlo simulation (Elo or Neutral 50/50 mode) computes the probabilities of finishing first, staying up, or being relegated. Results persisted in `localStorage`.
+
+* **👥 Player Attendance (Director)** — New director-only tab showing each player's attendance/absence history in an Excel-like grid (player × rounds 1→11), with status color-coding, sort by attendance count, search, and a top-5 most-present players summary.
+
+* **🏆 Bye Round Handling (exempt teams)** — The simulator now detects teams without a match on a given round (e.g. Division 6 rounds 5 and 6), prevents placing players on those teams, automatically adjusts the number of boards to fill, and explicitly shows "BYE" in the recap and exports (PNG / PDF).
 
 ---
 

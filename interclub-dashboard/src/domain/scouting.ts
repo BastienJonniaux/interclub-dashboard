@@ -1,5 +1,5 @@
-import { DivisionFrbe } from '../modelsFRBE';
-import { PAIRINGS_12, PAIRINGS_10, PAIRINGS_6J, ROUND_DATES, DIVISION_SIX_DATES } from '../season';
+import { DivisionFrbe, TeamFrbe } from '../modelsFRBE';
+import { PAIRINGS_12, PAIRINGS_10, PAIRINGS_6J, ROUND_DATES, DIVISION_SIX_DATES, DIVISION_SIX_CALENDAR_ROUNDS } from '../season';
 
 export type ReadinessColor = 'green' | 'yellow' | 'red';
 
@@ -53,6 +53,37 @@ export function getBoardCountForDivision(divisionNumber: number): number {
 }
 
 /**
+ * Builds a bye scout for a division-6 team on a calendar round where it has no match.
+ */
+function buildByeScout(
+  division: DivisionFrbe,
+  ourTeam: TeamFrbe,
+  roundNumber: number,
+  roundDate: string,
+  boardCount: number,
+  ourTeamAverageElo?: number,
+): NextMatchScout {
+  const ourAverageElo = ourTeamAverageElo && ourTeamAverageElo > 0 ? ourTeamAverageElo : 1800;
+  return {
+    ourTeamName: ourTeam.name,
+    divisionLabel: `Division ${division.division}${division.index}`,
+    roundNumber,
+    roundDate,
+    isHome: true,
+    opponentClubId: 0,
+    opponentTeamName: 'BYE',
+    opponentAverageElo: 1750,
+    ourAverageElo,
+    eloDiff: ourAverageElo - 1750,
+    readiness: 'yellow',
+    readinessReason: 'Exempt (BYE) - aucune rencontre cette ronde',
+    boardsScouting: [],
+    boardCount,
+    pastRoundsCount: 0,
+  };
+}
+
+/**
  * Find the next match for our team in a division and analyze the opponent
  */
 export function scoutNextMatch(
@@ -86,6 +117,14 @@ export function scoutNextMatch(
       );
       
       if (!encounter || !encounter.played) {
+        // Division 6 plays a reduced calendar: some rounds are byes (no match).
+        if (
+          division.division === 6 &&
+          division.index !== 'J' &&
+          !DIVISION_SIX_CALENDAR_ROUNDS.includes(r)
+        ) {
+          continue;
+        }
         const isBye = encounter && (encounter.icclub_home === 0 || encounter.icclub_visit === 0);
         const roundDate = division.division === 6 ? DIVISION_SIX_DATES[r - 1] : ROUND_DATES[r - 1];
         
@@ -96,6 +135,22 @@ export function scoutNextMatch(
         nextRoundNumber = r;
         break;
       }
+    }
+  }
+
+  // Division 6 plays a reduced calendar: when the resolved round is a bye
+  // (no match for this division on that calendar date), return a bye scout
+  // instead of inventing an opponent from the pairing table.
+  if (division.division === 6 && division.index !== 'J') {
+    if (!DIVISION_SIX_CALENDAR_ROUNDS.includes(nextRoundNumber)) {
+      return buildByeScout(
+        division,
+        ourTeam,
+        nextRoundNumber,
+        ROUND_DATES[nextRoundNumber - 1] || '',
+        boardCount,
+        ourTeamAverageElo,
+      );
     }
   }
 

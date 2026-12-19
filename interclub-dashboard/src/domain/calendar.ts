@@ -155,6 +155,16 @@ export function extractFullSeasonSchedule(
       const ourTeam = division.teams.find((t) => t.idclub === clubId);
       if (!ourTeam) return;
 
+      // Division 6 plays a reduced calendar: some calendar rounds are byes
+      // (no match). Skip those rounds so the team is not shown as playing.
+      if (
+        division.division === 6 &&
+        division.index !== 'J' &&
+        !DIVISION_SIX_DATES.includes(dateStr)
+      ) {
+        return;
+      }
+
       const boardCount = getBoardCountForDivision(division.division);
       const pairings =
         division.division === 6

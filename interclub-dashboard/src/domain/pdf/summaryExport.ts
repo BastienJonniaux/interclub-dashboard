@@ -18,6 +18,7 @@ export interface SummaryTeamData {
   ourAverageElo: number | null;
   boardCount: number;
   boards: SummaryBoardData[];
+  isBye?: boolean;
 }
 
 export interface SummaryExportOptions {
@@ -115,11 +116,14 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
   ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
   // Header Banner
-  const totalAssigned = teams.reduce(
+  const byeTeams = new Set(teams.filter((t) => t.isBye).map((t) => t.teamNumber));
+  const nonByeTeams = teams.filter((t) => !t.isBye);
+
+  const totalAssigned = nonByeTeams.reduce(
     (sum, t) => sum + t.boards.filter((b) => b.playerName !== null).length,
     0
   );
-  const totalBoards = teams.reduce((sum, t) => sum + t.boardCount, 0);
+  const totalBoards = nonByeTeams.reduce((sum, t) => sum + t.boardCount, 0);
   const missingTotal = totalBoards - totalAssigned;
 
   ctx.fillStyle = '#0f172a';
@@ -130,7 +134,7 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
   ctx.font = '500 13px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   const subText = roundDateFormatted ? `${roundDateFormatted}  •  ` : '';
   ctx.fillText(
-    `${subText}${teams.length} équipe${teams.length > 1 ? 's' : ''}  •  ${totalAssigned}/${totalBoards} échiquiers assignés`,
+    `${subText}${nonByeTeams.length} équipe${nonByeTeams.length > 1 ? 's' : ''}  •  ${totalAssigned}/${totalBoards} échiquiers assignés`,
     paddingX,
     paddingTop + 48
   );
@@ -163,7 +167,8 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
     row.forEach((team, cIdx) => {
       const cardX = paddingX + cIdx * (cardWidth + colGap);
       const cardY = currentY;
-      const missingInTeam = team.boardCount - team.boards.filter((b) => b.playerName !== null).length;
+      const isBye = team.isBye === true;
+      const missingInTeam = isBye ? 0 : team.boardCount - team.boards.filter((b) => b.playerName !== null).length;
 
       // Card shadow & container
       drawRoundedRect(ctx, cardX, cardY, cardWidth, rHeight, 12);
@@ -190,9 +195,11 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
       ctx.fillText(`Équipe ${team.teamNumber} (${team.divisionLabel})`, cardX + 14, cardY + 24);
 
       // Venue & Missing badge inside top bar
-      const venueStr = team.isHome === undefined ? '' : team.isHome ? 'Domicile' : 'Extérieur';
+      const venueStr = isBye ? 'BYE' : team.isHome === undefined ? '' : team.isHome ? 'Domicile' : 'Extérieur';
       const rightHeaderStr =
-        missingInTeam > 0
+        isBye
+          ? 'BYE'
+          : missingInTeam > 0
           ? `${missingInTeam} manquant${missingInTeam > 1 ? 's' : ''}`
           : venueStr;
 
@@ -220,7 +227,7 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
 
       ctx.fillStyle = '#334155';
       ctx.font = '600 11.5px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      const oppLabel = team.opponentTeamName ? `vs ${team.opponentTeamName}` : 'Adversaire NC';
+      const oppLabel = isBye ? 'BYE' : team.opponentTeamName ? `vs ${team.opponentTeamName}` : 'Adversaire NC';
       ctx.fillText(truncateToFit(ctx, oppLabel, cardWidth * 0.48), cardX + 14, subY + 19);
 
       // Our average Elo on right of subheader (without opponent average Elo)
@@ -233,7 +240,14 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
 
       // Boards List
       let bY = subY + 38;
-      team.boards.forEach((b, bIdx) => {
+      if (isBye) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(cardX + 1, bY, cardWidth - 2, boardRowHeight);
+        ctx.font = 'italic 600 12px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('Aucun joueur aligné : équipe exempte (BYE) pour cette ronde.', cardX + 14, bY + 16);
+      } else {
+        team.boards.forEach((b, bIdx) => {
         const isMissing = !b.playerName;
         const rowX = cardX + 10;
         const rowW = cardWidth - 20;
@@ -317,7 +331,8 @@ export function renderSummaryToCanvas(options: SummaryExportOptions): HTMLCanvas
         }
 
         bY += boardRowHeight;
-      });
+        });
+      }
     });
 
     currentY += rHeight + rowGap;
@@ -387,14 +402,17 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
   });
 
   y -= 16;
-  const totalAssigned = teams.reduce(
+  const byeTeams = new Set(teams.filter((t) => t.isBye).map((t) => t.teamNumber));
+  const nonByeTeams = teams.filter((t) => !t.isBye);
+
+  const totalAssigned = nonByeTeams.reduce(
     (sum, t) => sum + t.boards.filter((b) => b.playerName !== null).length,
     0
   );
-  const totalBoards = teams.reduce((sum, t) => sum + t.boardCount, 0);
+  const totalBoards = nonByeTeams.reduce((sum, t) => sum + t.boardCount, 0);
   const datePart = roundDateFormatted ? `${roundDateFormatted}  |  ` : '';
   page.drawText(
-    sanitizeText(`${datePart}${teams.length} equipe(s)  |  ${totalAssigned}/${totalBoards} echiquiers assignes`),
+    sanitizeText(`${datePart}${nonByeTeams.length} equipe(s)  |  ${totalAssigned}/${totalBoards} echiquiers assignes`),
     {
       x: marginX,
       y,
@@ -427,7 +445,8 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
     row.forEach((team, cIdx) => {
       const cardX = marginX + cIdx * (cardWidth + colGap);
       const cardTopY = y;
-      const missingInTeam = team.boardCount - team.boards.filter((b) => b.playerName !== null).length;
+      const isBye = team.isBye === true;
+      const missingInTeam = isBye ? 0 : team.boardCount - team.boards.filter((b) => b.playerName !== null).length;
 
       // Outer box
       page.drawRectangle({
@@ -459,7 +478,9 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
       });
 
       const statusText =
-        missingInTeam > 0
+        isBye
+          ? 'BYE'
+          : missingInTeam > 0
           ? `${missingInTeam} manquant(s)`
           : team.isHome === undefined
           ? ''
@@ -488,7 +509,7 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
         color: colorSlateBg,
       });
 
-      const oppStr = sanitizeText(team.opponentTeamName ? `vs ${team.opponentTeamName}` : 'Adversaire NC');
+      const oppStr = sanitizeText(isBye ? 'BYE' : team.opponentTeamName ? `vs ${team.opponentTeamName}` : 'Adversaire NC');
       page.drawText(oppStr.length > 26 ? oppStr.slice(0, 23) + '...' : oppStr, {
         x: cardX + 8,
         y: subY + 6,
@@ -510,7 +531,16 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
 
       // Boards
       let bY = subY - 14;
-      team.boards.forEach((b, bIdx) => {
+      if (isBye) {
+        page.drawText(sanitizeText('Aucun joueur aligne : equipe exempte (BYE) pour cette ronde.'), {
+          x: cardX + 8,
+          y: bY + 1,
+          size: 8.5,
+          font: fontRegular,
+          color: colorMuted,
+        });
+      } else {
+        team.boards.forEach((b, bIdx) => {
         const isMissing = !b.playerName;
         if (isMissing) {
           page.drawRectangle({
@@ -596,7 +626,8 @@ export async function generateSummaryPdf(options: SummaryExportOptions): Promise
         });
 
         bY -= boardRowH;
-      });
+        });
+      }
     });
 
     y -= cardHeight + 14;
